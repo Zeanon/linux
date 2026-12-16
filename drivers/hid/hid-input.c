@@ -2136,6 +2136,30 @@ static struct hid_input *hidinput_allocate(struct hid_device *hid,
 				hidinput->name = "MSI Nano Pen";
 			} else if (application == HID_GD_MOUSE && strcmp(hid->name, "MSI Action Touchpad") == 0) {
 				hidinput->name = "Internal Touchpad Mouse";
+			/* Unify Swiftpoint USB and Bluetooth mouse identity */
+			} else if (*suffix &&
+				hid->vendor == 0x214e &&
+				(
+				 (hid->bus == BUS_USB &&
+				  hid->product == 0x0004) ||
+				 (hid->bus == BUS_BLUETOOTH &&
+				  hid->product == 0x0010)
+				)
+			) {
+				hidinput->name = kasprintf(GFP_KERNEL, "Swiftpoint ProPoint %s",
+				                           suffix);
+			/* Unify Swiftpoint Z3 USB and Bluetooth mouse identity */
+			} else if (*suffix &&
+				hid->vendor == 0x214e &&
+				(
+				 (hid->bus == BUS_USB &&
+				  (hid->product == 0x0032 ||
+				   hid->product == 0x0034)) ||
+				 (hid->bus == BUS_BLUETOOTH &&
+				  hid->product == 0x0035)
+				)
+			) {
+				hidinput->name = kasprintf(GFP_KERNEL, "Swiftpoint Z3 %s", suffix);
 			} else {
 				hidinput->name = kasprintf(GFP_KERNEL, "%s %s",
 				                           hid->name, suffix);
@@ -2161,6 +2185,17 @@ static struct hid_input *hidinput_allocate(struct hid_device *hid,
 	input_dev->id.product = hid->product;
 	input_dev->id.version = hid->version;
 	input_dev->dev.parent = &hid->dev;
+
+	/* Unify Swiftpoint USB and Bluetooth mouse identity */
+	if (suffix && *suffix &&
+		hid->bus == BUS_USB &&
+	    hid->vendor == 0x214e) {
+		if (hid->product == 0x0004) {
+			input_dev->id.product = 0x0010;
+		} else if (hid->product == 0x0032 || hid->product == 0x0034) {
+			input_dev->id.product = 0x0035;
+		}
+	}
 
 	hidinput->input = input_dev;
 	hidinput->application = application;
