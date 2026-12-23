@@ -2138,9 +2138,9 @@ static struct hid_input *hidinput_allocate(struct hid_device *hid,
 		if ((name_len < suffix_len) ||
 		    strcmp(hid->name + name_len - suffix_len, suffix)) {
 			if (application == HID_DG_PEN && strcmp(hid->name, "Internal Touchscreen") == 0) {
-				hidinput->name = "MSI Nano Pen";
+				hidinput->name = kstrdup("MSI Nano Pen", GFP_KERNEL);
 			} else if (application == HID_GD_MOUSE && strcmp(hid->name, "MSI Action Touchpad") == 0) {
-				hidinput->name = "Internal Touchpad Mouse";
+				hidinput->name = kstrdup("Internal Touchpad Mouse", GFP_KERNEL);
 			/* Unify Swiftpoint USB and Bluetooth mouse identity */
 			} else if (*suffix &&
 				hid->vendor == 0x214e &&
